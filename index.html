@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a25">
+  <link rel="icon" href="data:,">
+  <title>Анкета исследования · Настолки</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f3f6f9;
+      background: #101a25;
+      --muted: #aebcc9;
+      --panel: #1a2836;
+      --line: #394b5c;
+      --mint: #ade7d6;
+      --amber: #f4d493;
+      --handle-size: 22px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 50% 0, #22364b 0, #101a25 33rem);
+    }
+
+    main {
+      width: min(100%, 36rem);
+      margin-inline: auto;
+      padding: clamp(28px, 7vh, 62px) max(18px, env(safe-area-inset-right))
+        max(28px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0 0 18px;
+      color: #d3dee9;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .die {
+      position: relative;
+      display: inline-grid;
+      width: 22px;
+      height: 22px;
+      flex: 0 0 22px;
+      place-items: center;
+      border: 1.5px solid currentColor;
+      border-radius: 6px;
+      color: var(--amber);
+      transform: rotate(-10deg);
+    }
+
+    .die::before {
+      content: "";
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: -5px 5px currentColor, 5px -5px currentColor;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 26ch;
+      font-size: clamp(25px, 6.6vw, 36px);
+      line-height: 1.18;
+      font-weight: 650;
+      letter-spacing: -.025em;
+      text-wrap: pretty;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px 14px;
+      margin: 13px 0 23px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .legend span { white-space: nowrap; }
+
+    .probabilities {
+      display: grid;
+      gap: 12px;
+    }
+
+    .scale {
+      min-width: 0;
+      padding: 15px 16px 13px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: 0 4px 12px #08111a26;
+    }
+
+    .scale-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 34px;
+      margin-bottom: 2px;
+    }
+
+    label {
+      color: #edf3f9;
+      font-size: 20px;
+      line-height: 1.2;
+      font-weight: 650;
+    }
+
+    output {
+      min-width: 69px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: #263b42;
+      color: var(--mint);
+      text-align: center;
+      font-size: 21px;
+      line-height: 1.25;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slider {
+      position: relative;
+      height: 44px;
+      display: grid;
+      align-items: center;
+    }
+
+    .slider.enhanced::before {
+      position: absolute;
+      top: 50%;
+      inset-inline: calc(var(--handle-size) / 2);
+      height: 6px;
+      border-radius: 99px;
+      background: linear-gradient(to right, #91d9c5 var(--value, 0%), #476276 var(--value, 0%));
+      transform: translateY(-50%);
+      content: "";
+      pointer-events: none;
+    }
+
+    input[type="range"] {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      accent-color: var(--mint);
+      background: transparent;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+
+    .slider.enhanced input {
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .slider.enhanced input::-webkit-slider-runnable-track {
+      height: var(--handle-size);
+      background: transparent;
+    }
+
+    .slider.enhanced input::-moz-range-track {
+      height: var(--handle-size);
+      background: transparent;
+    }
+
+    .slider.enhanced input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: var(--handle-size);
+      height: var(--handle-size);
+      border: 2px solid #203644;
+      border-radius: 50%;
+      background: #f3f8fa;
+    }
+
+    .slider.enhanced input::-moz-range-thumb {
+      box-sizing: border-box;
+      width: var(--handle-size);
+      height: var(--handle-size);
+      border: 2px solid #203644;
+      border-radius: 50%;
+      background: #f3f8fa;
+    }
+
+    .ticks {
+      position: relative;
+      height: 16px;
+      margin-inline: calc(var(--handle-size) / 2);
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ticks span {
+      position: absolute;
+      left: var(--mark);
+      transform: translateX(-50%);
+    }
+
+    .ticks span:first-child {
+      left: 0;
+      transform: none;
+    }
+
+    .ticks span:last-child {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      min-height: 49px;
+      padding: 12px 16px;
+      background: var(--amber);
+      color: #242019;
+      font: 700 16px/1.25 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      cursor: pointer;
+    }
+
+    button:active { background: #e8c47e; }
+
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 3px;
+    }
+
+    .finish {
+      width: 100%;
+      margin-top: 18px;
+    }
+
+    .result {
+      display: none;
+      width: min(calc(100% - 36px), 25rem);
+      max-height: calc(100% - 36px);
+      padding: 22px;
+      border: 1px solid #4b6172;
+      border-radius: 18px;
+      background: var(--panel);
+      color: inherit;
+      box-shadow: 0 22px 75px #070d15a8;
+    }
+
+    .result:popover-open { display: block; }
+
+    .result::backdrop { background: #080f16ba; }
+
+    .result h2 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.2;
+    }
+
+    .result p {
+      margin: 11px 0 20px;
+      color: #d7e0e9;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .result-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .result button { min-width: 86px; }
+
+    @media (forced-colors: active) {
+      .slider.enhanced::before { display: none; }
+      .slider.enhanced input {
+        appearance: auto;
+        -webkit-appearance: auto;
+      }
+      button { border: 1px solid ButtonText; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow"><span class="die" aria-hidden="true"></span>Анкета исследования</p>
+      <h1 id="question">Какова вероятность того, что Дара и Савелий придут к нам на настолки в субботу?</h1>
+      <p class="legend" id="range-legend">
+        <span>0% — точно не придёт</span>
+        <span>100% — точно придёт</span>
+      </p>
+    </header>
+
+    <section id="survey" aria-labelledby="question">
+      <div class="probabilities">
+        <div class="scale">
+          <div class="scale-heading">
+            <label for="saveliy">Савелий</label>
+            <output for="saveliy" aria-hidden="true" hidden>0%</output>
+          </div>
+          <div class="slider">
+            <input id="saveliy" type="range" min="0" max="100" step="1" value="0" aria-describedby="range-legend">
+          </div>
+          <div class="ticks" aria-hidden="true">
+            <span>0%</span>
+            <span style="--mark: 20%">20%</span>
+            <span style="--mark: 40%">40%</span>
+            <span style="--mark: 60%">60%</span>
+            <span style="--mark: 80%">80%</span>
+            <span>100%</span>
+          </div>
+        </div>
+
+        <div class="scale">
+          <div class="scale-heading">
+            <label for="dara">Дара</label>
+            <output for="dara" aria-hidden="true" hidden>0%</output>
+          </div>
+          <div class="slider">
+            <input id="dara" type="range" min="0" max="100" step="1" value="0" aria-describedby="range-legend">
+          </div>
+          <div class="ticks" aria-hidden="true">
+            <span>0%</span>
+            <span style="--mark: 20%">20%</span>
+            <span style="--mark: 40%">40%</span>
+            <span style="--mark: 60%">60%</span>
+            <span style="--mark: 80%">80%</span>
+            <span>100%</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="finish" type="button" popovertarget="result" popovertargetaction="show" aria-haspopup="dialog">Завершить опрос</button>
+    </section>
+  </main>
+
+  <div class="result" id="result" popover="auto" role="dialog" aria-labelledby="result-title" aria-describedby="result-message">
+    <h2 id="result-title">Ответы готовы</h2>
+    <p id="result-message">Блин, я так и не настроил отправку ответов на сервер. Нажми OK, сделай скриншот своих ответов и пришли мне, пожалуйста.</p>
+    <div class="result-actions">
+      <button type="button" popovertarget="result" popovertargetaction="hide" autofocus>OK</button>
+    </div>
+  </div>
+
+  <script>
+    const survey = document.querySelector("#survey");
+
+    for (const range of survey.querySelectorAll('input[type="range"]')) {
+      const track = range.parentElement;
+      const output = survey.querySelector('output[for="' + range.id + '"]');
+
+      function showPercentage() {
+        const percentage = range.value + "%";
+        output.value = percentage;
+        track.style.setProperty("--value", percentage);
+        range.setAttribute("aria-valuetext", percentage);
+      }
+
+      range.addEventListener("input", showPercentage);
+      window.addEventListener("pageshow", showPercentage);
+      showPercentage();
+      track.classList.add("enhanced");
+      output.hidden = false;
+    }
+  </script>
+</body>
+</html>
